@@ -2,7 +2,6 @@
   lib,
   fetchurl,
   stdenvNoCC,
-  nix-update-script,
 }:
 
 stdenvNoCC.mkDerivation (finalAttrs: {
@@ -28,13 +27,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
     runHook postInstall
   '';
-
-  passthru.updateScript = nix-update-script {
-    extraArgs = [
-      "--version-regex"
-      "v([0-9.]+)"
-    ];
-  };
 
   meta = with lib; {
     description = "CPA Manager Plus - Manager Server for CPA (Chrome PaLM API) management";
