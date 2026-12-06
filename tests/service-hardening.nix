@@ -20,6 +20,10 @@
             enable = true;
             package = pkgs.hello;
           };
+          services.lucky-lillia-bot = {
+            enable = true;
+            package = pkgs.hello;
+          };
           services.napcat = {
             enable = true;
             publishPorts = true;
@@ -38,6 +42,16 @@
       dataDir = "/srv/hubproxy";
       serviceConfig.PrivateTmp = false;
     };
+    services.lucky-lillia-bot = {
+      dataDir = "/srv/lucky-lillia-bot";
+      webuiHost = "192.0.2.2";
+      webuiPort = 3081;
+      openFirewall = true;
+      plugins = [ "@luckylillia-dev/plugin-nt-protocol" ];
+      extraArgs = [ "--plugin-dir" "/srv/custom plugins" ];
+      environment.NTQQ_ACCOUNT = "123456789";
+      environmentFile = "/run/secrets/lucky-lillia-bot";
+    };
     services.napcat.onebotListenAddress = "0.0.0.0";
     services.matrix-pylon.listenAddress = "192.0.2.1";
   };
@@ -53,7 +67,25 @@
     nativeUnitsAreSandboxed = lib.all (name:
       lib.hasInfix "NoNewPrivileges=true" defaults.systemd.units."${name}.service".text
       && lib.hasInfix "ProtectSystem=strict" defaults.systemd.units."${name}.service".text)
-    ["openlist" "hubproxy"];
+    ["openlist" "hubproxy" "lucky-lillia-bot"];
+    luckyLilliaCustomState = let
+      service = custom.systemd.services.lucky-lillia-bot.serviceConfig;
+    in
+      !(service ? StateDirectory)
+      && service.WorkingDirectory == "/srv/lucky-lillia-bot"
+      && builtins.elem "/srv/lucky-lillia-bot" service.ReadWritePaths;
+    luckyLilliaHeadlessArguments =
+      lib.hasInfix "'--ntqq-mode=direct'" custom.systemd.services.lucky-lillia-bot.script
+      && lib.hasInfix "--plugin @luckylillia-dev/plugin-nt-protocol" custom.systemd.services.lucky-lillia-bot.script
+      && lib.hasInfix "--plugin-dir '/srv/custom plugins'" custom.systemd.services.lucky-lillia-bot.script;
+    luckyLilliaEnvironmentAndSecrets =
+      custom.systemd.services.lucky-lillia-bot.environment.LLBOT_WEBUI_HOST == "192.0.2.2"
+      && custom.systemd.services.lucky-lillia-bot.environment.LLBOT_WEBUI_PORT == "3081"
+      && custom.systemd.services.lucky-lillia-bot.environment.NTQQ_ACCOUNT == "123456789"
+      && lib.hasInfix "EnvironmentFile=/run/secrets/lucky-lillia-bot" custom.systemd.units."lucky-lillia-bot.service".text;
+    luckyLilliaWebuiFirewall =
+      !(builtins.elem 3080 defaults.networking.firewall.allowedTCPPorts)
+      && builtins.elem 3081 custom.networking.firewall.allowedTCPPorts;
     loopbackPublishing =
       lib.all (port: lib.hasPrefix "127.0.0.1:" port)
       (defaults.virtualisation.oci-containers.containers.napcat.ports

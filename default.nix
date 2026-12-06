@@ -33,6 +33,7 @@
   resin = pkgs.callPackage ./pkgs/resin { };
   caddy-custom = pkgs.callPackage ./pkgs/caddy-custom { };
   hubproxy = pkgs.callPackage ./pkgs/hubproxy { };
+  lucky-lillia-bot = pkgs.callPackage ./pkgs/lucky-lillia-bot { };
   matterbridge = pkgs.callPackage ./pkgs/matterbridge { };
   calibre-no-speech = pkgs.callPackage ./pkgs/calibre { speechSupport = false; };
   dict-convert = pkgs.callPackage ./pkgs/dict-convert {};

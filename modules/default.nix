@@ -7,6 +7,7 @@ let
     cpa-manager-plus = ./cpa-manager-plus;
     dico = ./dico;
     hubproxy = ./hubproxy;
+    lucky-lillia-bot = ./lucky-lillia-bot;
     matrix-pylon = ./matrix-pylon;
     napcat = ./napcat;
     openlist = ./openlist;
