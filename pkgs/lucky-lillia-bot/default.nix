@@ -11,13 +11,13 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "lucky-lillia-bot";
-  version = "9.0.11";
+  version = "9.0.12";
 
   # The platform-independent release includes the JS dependencies and WebUI.
   # Run it with Nix's Node.js instead of the CLI's runtime downloader.
   src = fetchurl {
     url = "https://github.com/LuckyLilliaDev/LuckyLilliaBot/releases/download/v${finalAttrs.version}/LuckyLillia.zip";
-    hash = "sha256-4oNjxgHX8hCmwsJUNzE9E1cU80Inve3rF9n387kGb8A=";
+    hash = "sha256-s92rz2YfPdl8lygLCcpcPv5a8GuOdOGNtSPnvq2QRCU=";
   };
 
   nativeBuildInputs = [
@@ -35,7 +35,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   # The upstream updater replaces program files. Keep updates managed by Nix,
   # while allowing plugins and their configuration to live in writable data/.
   postPatch = ''
-    substituteInPlace chunks/coreUpdate-*.js \
+    # The shared chunk's name changes between releases.
+    updaterFile=$(grep -lF 'async function updateBlocker(installDir, options = {}) {' chunks/*.js)
+    substituteInPlace "$updaterFile" \
       --replace-fail 'async function updateBlocker(installDir, options = {}) {' \
         'async function updateBlocker(installDir, options = {}) { return "This installation is managed by Nix; update the Nix package instead.";'
   '';

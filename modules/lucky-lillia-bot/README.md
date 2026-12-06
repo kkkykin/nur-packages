@@ -42,6 +42,10 @@ QQ 登录需要从 <https://auth.luckylillia.com> 获取 Auth Token；运行时�
 安装需要联网，之后保存在数据目录中；`plugins` 中的插件每次启动都会启用。
 OneBot 11、Milky 等适配器的连接地址、端口和 Token 在 WebUI 中配置。
 
+音频转码、SILK 编解码和视频缩略图需要安装并启用
+`@luckylillia-dev/plugin-ffmpeg`，也可将它加入 `plugins` 列表。这个插件自带
+FFmpeg 原生模块，无需额外安装系统 `ffmpeg`。
+
 默认 WebUI 为 <http://127.0.0.1:3080>。首次打开时设置 WebUI 密码；设置后
 密码保存在 `/var/lib/lucky-lillia-bot/data/webui_token.txt`。服务日志：
 
