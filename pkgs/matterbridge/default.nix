@@ -7,13 +7,13 @@
 
 buildGo127Module (finalAttrs: {
   pname = "matterbridge";
-  version = "0-unstable-2026-12-06";
+  version = "0-unstable-2026-12-07";
 
   src = fetchFromGitHub {
     owner = "kkkykin";
     repo = "matterbridge";
-    rev = "81cb16e09c32f3851bf810b7e24bab6a9d95a895";
-    hash = "sha256-BMU7lIcU9PQotFeRsyrBj7uaco7wo1lRfTJgXyfLJ7g=";
+    rev = "674fe0da6491d8acf766efc3ace16ee3098c0d55";
+    hash = "sha256-qJN0FdQPQTFqbV1ZAfe/1bDNtj0lLKhu4/ABnekaw5E=";
   };
 
   vendorHash = "sha256-1hrGSYJFZH/v3EShMINkmCRE6UuY+osNg8aoj1nzeQE=";
