@@ -7,11 +7,11 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "caddy-custom";
-  version = "2.11.9-2026-12-01-123802";
+  version = "2.11.9-2026-12-10-070100";
 
   src = fetchurl {
     url = "https://github.com/kkkykin/custom-caddy/releases/download/v${finalAttrs.version}/caddy-linux-amd64.tar.gz";
-    hash = "sha256-2U41zqunXBIQmWoVoytDhAOvfKuDQEVIgs+MLHHgcIk=";
+    hash = "sha256-TDdk1X94rVk9Un+1/MRolu8MTsKTrVWMYOdyMLk1zZE=";
   };
 
   dontBuild = true;
