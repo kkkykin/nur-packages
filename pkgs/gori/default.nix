@@ -2,7 +2,7 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "gori";
-  version = "0.10.0";
+  version = "0.10.1";
 
   # Linux release assets are raw binaries (no tarball, no enclosing dir).
   src =
@@ -14,7 +14,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     else
       fetchurl {
         url = "https://github.com/hahwul/gori/releases/download/v${finalAttrs.version}/gori-v${finalAttrs.version}-linux-x86_64";
-        hash = "sha256-McoWFbVbF9ZHz/8Gox3hBwuIeD6rabP+V4SKmYrEkYM=";
+        hash = "sha256-RXySvJuVOV9noYmp6L1JKtvWjBAXAh/BWpjzifC7fLI=";
       };
 
   # Raw ELF binary — nothing to unpack.
