@@ -16,7 +16,6 @@ from urllib.parse import parse_qs, unquote
 
 from pyglossary import plugin_handler
 from pyglossary.glossary_v2 import Glossary as BaseGlossary
-from pyglossary.plugin_lib.dictdlib import b64_decode
 from pyglossary.plugins.dict_org.writer import Writer
 
 from morphology import Inflections
@@ -136,11 +135,12 @@ class ConversionErrors(logging.Handler):
         self.errors.append(record.getMessage())
 
 
-def rewrite_index(base, languages):
+def rewrite_index(base, languages, index_entries):
     """Add aliases without copying articles; let dictfmt normalize UTF-8 keys.
 
-    PyGlossary's DictOrg writer uses an ASCII dictionary-order sort. dictfmt
-    supplies the UTF-8/allchars order and markers expected by both servers.
+    Use DictDB's original headwords before PyGlossary's version-dependent
+    index normalization. dictfmt supplies the UTF-8/allchars order and markers
+    expected by both servers.
     SQLite keeps deduplication of expanded indexes out of the Python heap.
     """
     inflections = Inflections(languages)
@@ -150,18 +150,15 @@ def rewrite_index(base, languages):
         db.execute("PRAGMA synchronous=OFF")
         db.execute("CREATE TABLE entries (word TEXT, start INTEGER, size INTEGER, PRIMARY KEY(word, start, size)) WITHOUT ROWID")
         source_count = 0
-        with original.open(encoding="utf-8") as index:
-            for line in index:
-                word, offset, length = line.rstrip("\n").split("\t")
-                validate_word(word)
-                start, size = b64_decode(offset), b64_decode(length)
-                forms = () if word.startswith("00-database-") else inflections.forms(word)
-                words = {word, *forms}
-                for form in words:
-                    validate_word(form)
-                db.executemany("INSERT OR IGNORE INTO entries VALUES (?, ?, ?)",
-                               ((form, start, size) for form in sorted(words)))
-                source_count += 1
+        for word, positions in index_entries.items():
+            validate_word(word)
+            forms = () if word.startswith("00-database-") else inflections.forms(word)
+            words = {word, *forms}
+            for form in words:
+                validate_word(form)
+            db.executemany("INSERT OR IGNORE INTO entries VALUES (?, ?, ?)",
+                           ((form, start, size) for form in sorted(words) for start, size in positions))
+            source_count += len(positions)
         count = db.execute("SELECT COUNT(*) FROM entries").fetchone()[0]
         raw = base.with_suffix(".unsorted")
         with raw.open("w", encoding="utf-8", newline="\n") as output:
@@ -269,7 +266,7 @@ def convert(input_file, output_base, *, input_format="", languages=(), read_opti
             with gzip.open(compressed, "rb") as stream:
                 while stream.read(1024 * 1024):
                     pass
-            stats = rewrite_index(base, languages)
+            stats = rewrite_index(base, languages, writer._dictdb.indexEntries)
             stats["articles"] = count
             base.with_suffix(".json").write_text(json.dumps(stats, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             for suffix in (".index", ".dict.dz", ".json"):

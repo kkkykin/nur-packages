@@ -94,8 +94,9 @@ which Jitendex uses for redirects. These become DICT cross-references along
 with `?query=…` links in structured definitions. Redirects refer to their
 targets; the converter does not inline the target articles. The ZIP's
 attribution and website are preserved in `00-database-info`.
-The reader traverses term banks directly with PyGlossary 5.3 and 5.4.2,
-preserving the same redirect articles across both versions.
+The reader traverses term banks directly, preserving the same redirect
+articles across PyGlossary 5.3–5.6. It supports both the older reader's
+definition parser and the shared parser introduced in 5.6.
 
 The `dict-convert` package also provides a CLI:
 
@@ -179,11 +180,12 @@ Headwords containing protocol control characters or exceeding 4096 UTF-8 bytes
 are rejected, and existing
 output files are not overwritten by the CLI.
 
-The DictOrg writer's index is normalized and sorted by `dictfmt --utf8
---allchars`, including the necessary format markers. This preserves Japanese
-and punctuation keys and works in both backends. Identical normalized aliases
-for the same article are deduplicated. dictzip's timestamp is normalized so
-identical source data produces identical outputs.
+The index is generated from the DictOrg writer's original headwords and
+definition offsets, then normalized and sorted by `dictfmt --utf8 --allchars`,
+including the necessary format markers. This preserves Japanese and punctuation
+keys across PyGlossary versions and works in both backends. Identical normalized
+aliases for the same article are deduplicated. dictzip's timestamp is normalized
+so identical source data produces identical outputs.
 
 The converter's Nix check phase runs protocol tests against **unmodified Dico
 and dictd**. Tests cover compressed StarDict with 64-bit offsets, tab-separated

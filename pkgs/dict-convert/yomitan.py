@@ -3,7 +3,15 @@ from html import escape
 import json
 from urllib.parse import quote
 
-from pyglossary.plugins.yomichan.reader import Reader, _readDefinition
+from pyglossary.plugins.yomichan.reader import Reader
+
+# PyGlossary 5.6 moved the shared Yomichan parser out of the reader plugin.
+try:
+    from pyglossary.plugin_lib.yomichan_package import readDefinition
+except ModuleNotFoundError as error:
+    if error.name != "pyglossary.plugin_lib.yomichan_package":
+        raise
+    from pyglossary.plugins.yomichan.reader import _readDefinition as readDefinition
 
 
 def definition_html(definitions):
@@ -21,7 +29,7 @@ def definition_html(definitions):
             annotation = " (" + "; ".join(map(escape, rules)) + ")" if rules else ""
             parts.append(f"<div>→ {link}{annotation}</div>")
         else:
-            parts.append(_readDefinition([definition]))
+            parts.append(readDefinition([definition]))
     return "\n".join(parts)
 
 
