@@ -11,13 +11,13 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "lucky-lillia-bot";
-  version = "9.0.13";
+  version = "9.1.1";
 
   # The platform-independent release includes the JS dependencies and WebUI.
   # Run it with Nix's Node.js instead of the CLI's runtime downloader.
   src = fetchurl {
     url = "https://github.com/LuckyLilliaDev/LuckyLilliaBot/releases/download/v${finalAttrs.version}/LuckyLillia.zip";
-    hash = "sha256-wURSKIsL2LSraoh/EDp8F0Ab8GGZRe6tDscUk/xjZbQ=";
+    hash = "sha256-q42422f4hWwKPErJyscIDQOkqi3LeYcI3Yww+27cF7Y=";
   };
 
   nativeBuildInputs = [
