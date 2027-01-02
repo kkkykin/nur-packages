@@ -7,11 +7,11 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "hubproxy";
-  version = "1.2.5";
+  version = "1.2.6";
 
   src = fetchurl {
     url = "https://github.com/sky22333/hubproxy/releases/download/v${finalAttrs.version}/hubproxy-linux-amd64.tar.gz";
-    hash = "sha256-KQmna5zT9caYv1Q7rimJozidWc9hLYBlYR8G2TfsO20=";
+    hash = "sha256-exzUTj/gHeuVP9ic2rddQggpA3G9JRxzFO2KE5wQ7hE=";
   };
 
   dontBuild = true;
